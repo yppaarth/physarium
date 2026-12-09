@@ -1,0 +1,5 @@
+{"task_id":"task-42","event_id":"01JGFJJZ00A1B2C3D4E5F6G7H8","event_type":"task_created","timestamp":"2026-12-01T10:00:00Z","user_id":"user-9","repo":"acme/widget","metadata":{"workflow":"new_task"}}
+{"task_id":"task-42","event_id":"01JGFJJZ01A1B2C3D4E5F6G7H8","event_type":"session_started","timestamp":"2026-12-01T10:00:01Z","user_id":"user-9","repo":"acme/widget","metadata":{"session_id":"session-7","runtime":"agentcore"}}
+{"task_id":"task-42","event_id":"01JGFJJZ02A1B2C3D4E5F6G7H8","event_type":"agent_tool_call","timestamp":"2026-12-01T10:00:03Z","session_id":"session-7","trace_id":"trace-a1","metadata":{"tool_name":"read_file","tool_input_preview":"README.md"}}
+{"task_id":"task-42","event_id":"01JGFJJZ03A1B2C3D4E5F6G7H8","event_type":"agent_cost_update","timestamp":"2026-12-01T10:00:05Z","session_id":"session-7","trace_id":"trace-a1","metadata":{"cost_usd":0.0042,"input_tokens":120,"output_tokens":33}}
+{"task_id":"other-task","event_id":"01JGFJJZ04A1B2C3D4E5F6G7H8","event_type":"task_created","timestamp":"2026-12-01T10:00:02Z","metadata":{}}

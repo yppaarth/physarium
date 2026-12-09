@@ -9,6 +9,12 @@ description = "Standalone task implementations for the agent platform take-home"
 requires-python = ">=3.12"
 dependencies = ["boto3>=1.34,<2"]
 
+[project.scripts]
+p2-trace = "p2_request_tracing.cli:main"
+
+[tool.setuptools]
+packages = ["e1_task_dependencies", "e5_human_approval", "p2_request_tracing"]
+
 [project.optional-dependencies]
 test = ["pytest>=8,<9", "moto[dynamodb]>=5,<6"]
 

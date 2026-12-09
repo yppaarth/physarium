@@ -6,7 +6,7 @@ Standalone implementations and experiments for the coding-agent platform take-ho
 
 - `e1_task_dependencies/` — task dependency behavior.
 - `e5_human_approval/` — human approval behavior.
-- `p2_request_tracing/` — request tracing behavior.
+- `p2_request_tracing/` — JSONL timeline CLI joining task/session events and gateway logs.
 - `j1_dependency_tests/` — dependency-focused tests and examples.
 - `notes/` — design notes.
 
