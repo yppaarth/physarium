@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import closing
 from dataclasses import dataclass
 import hashlib
 import sqlite3
@@ -42,7 +43,7 @@ class ApprovalStore:
     def __init__(self, database: str, clock: Callable[[], float] = time.time):
         self._database = database
         self._clock = clock
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute(
                 """CREATE TABLE IF NOT EXISTS approvals (
                     request_id TEXT PRIMARY KEY,
@@ -63,7 +64,7 @@ class ApprovalStore:
             expires_at=now + ttl_seconds,
             status="pending",
         )
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute(
                 "INSERT INTO approvals (request_id, payload_hash, expires_at, status) "
                 "VALUES (?, ?, ?, 'pending')",
@@ -73,7 +74,7 @@ class ApprovalStore:
 
     def approve(self, request_id: str) -> ApprovalRequest:
         now = self._clock()
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute("BEGIN IMMEDIATE")
             self._expire_due(connection, now)
             cursor = connection.execute(
@@ -91,7 +92,7 @@ class ApprovalStore:
     def validate(self, request_id: str, payload: str | bytes) -> bool:
         """Return true only for the approved exact payload before expiry."""
         now = self._clock()
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute("BEGIN IMMEDIATE")
             self._expire_due(connection, now)
             row = connection.execute(
@@ -108,7 +109,7 @@ class ApprovalStore:
 
     def get_request(self, request_id: str) -> ApprovalRequest | None:
         now = self._clock()
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute("BEGIN IMMEDIATE")
             self._expire_due(connection, now)
             row = connection.execute(
