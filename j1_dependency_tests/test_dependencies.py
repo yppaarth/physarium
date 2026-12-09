@@ -49,7 +49,15 @@ def dependency_service():
         yield ddb, service
 
 
-def put_task(ddb, task_id, status="SUBMITTED", branch_name=None, build_passed=None):
+def put_task(
+    ddb,
+    task_id,
+    status="SUBMITTED",
+    branch_name=None,
+    build_passed=None,
+    pr_state=None,
+    pr_url=None,
+):
     item = {
         "task_id": {"S": task_id},
         "status": {"S": status},
@@ -59,6 +67,10 @@ def put_task(ddb, task_id, status="SUBMITTED", branch_name=None, build_passed=No
         item["branch_name"] = {"S": branch_name}
     if build_passed is not None:
         item["build_passed"] = {"BOOL": build_passed}
+    if pr_state is not None:
+        item["pr_state"] = {"S": pr_state}
+    if pr_url is not None:
+        item["pr_url"] = {"S": pr_url}
     ddb.put_item(TableName="tasks", Item=item)
 
 
@@ -90,9 +102,13 @@ def test_release_waits_for_parent_and_uses_parent_branch(dependency_service):
     ddb.update_item(
         TableName="tasks",
         Key={"task_id": {"S": "A"}},
-        UpdateExpression="SET #status = :done",
+        UpdateExpression="SET #status = :done, pr_state = :merged, pr_url = :url",
         ExpressionAttributeNames={"#status": "status"},
-        ExpressionAttributeValues={":done": {"S": "COMPLETED"}},
+        ExpressionAttributeValues={
+            ":done": {"S": "COMPLETED"},
+            ":merged": {"S": "merged"},
+            ":url": {"S": "https://example.test/pr/1"},
+        },
     )
     claim = service.release_task("B")
 
@@ -103,7 +119,7 @@ def test_release_waits_for_parent_and_uses_parent_branch(dependency_service):
 
 def test_conditional_claim_allows_only_one_worker(dependency_service):
     ddb, service = dependency_service
-    put_task(ddb, "A", status="COMPLETED", branch_name="work/task-a")
+    put_task(ddb, "A", status="COMPLETED", branch_name="work/task-a", pr_state="merged", pr_url="https://example.test/pr/1")
     put_task(ddb, "B", branch_name="work/task-b")
     service.add_dependency("B", "A")
 
@@ -121,7 +137,7 @@ def test_conditional_claim_allows_only_one_worker(dependency_service):
 
 def test_two_threads_only_one_can_claim_release(dependency_service):
     ddb, _ = dependency_service
-    put_task(ddb, "A", status="COMPLETED", branch_name="work/task-a")
+    put_task(ddb, "A", status="COMPLETED", branch_name="work/task-a", pr_state="merged", pr_url="https://example.test/pr/1")
     put_task(ddb, "B", branch_name="work/task-b")
     service = DependencyService(ddb, "tasks", "task-dependency-edges")
     service.add_dependency("B", "A")
@@ -163,8 +179,8 @@ def test_parent_with_failed_build_does_not_release_child(dependency_service):
 
 def test_multiple_parents_use_default_base_and_merge_branches(dependency_service):
     ddb, service = dependency_service
-    put_task(ddb, "A", status="COMPLETED", branch_name="work/a")
-    put_task(ddb, "B", status="COMPLETED", branch_name="work/b")
+    put_task(ddb, "A", status="COMPLETED", branch_name="work/a", pr_state="merged", pr_url="https://example.test/pr/1")
+    put_task(ddb, "B", status="COMPLETED", branch_name="work/b", pr_state="merged", pr_url="https://example.test/pr/2")
     put_task(ddb, "C", branch_name="work/c")
     service.add_dependency("C", "A")
     service.add_dependency("C", "B")
